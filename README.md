@@ -1,5 +1,7 @@
 # CourseCraft — Digital Solution9 Engineering Portfolio
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
 **Learning management system (LMS) — full-stack source code and local demo.**
 
