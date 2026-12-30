@@ -1,5 +1,11 @@
 # CourseCraft — Digital Solution9 Engineering Portfolio
 
+<!-- DS9-discovery -->
+**Learning management system (LMS) — full-stack source code and local demo.**
+
+React and FastAPI; course and learner progress management. Explore the documented setup and scope before adapting it; local portfolio MVP, not a hosted production service.
+<!-- /DS9-discovery -->
+
 <!-- DS9-visitor-intro -->
 **Make learning progress visible and measurable.**
 
