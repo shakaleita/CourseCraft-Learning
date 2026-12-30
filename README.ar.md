@@ -2,6 +2,10 @@
 
 # CourseCraft — إدارة التعلم
 
+
+![مخطط آلية عمل CourseCraft](docs/portfolio-cover.svg)
+
+
 **الحلول الرقمية 9 | هندسة تطبيقات الويب**
 
 [النسخة الإنجليزية](README.md) · [تحميل الشفرة المصدرية](https://github.com/shakaleita/CourseCraft-Learning/archive/refs/heads/main.zip) · [نتائج الاختبارات](https://github.com/shakaleita/CourseCraft-Learning/actions)
