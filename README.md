@@ -1,5 +1,9 @@
 # CourseCraft — Digital Solution9 Engineering Portfolio
 
+
+![CourseCraft — documented workflow diagram](docs/portfolio-cover.svg)
+
+
 [العربية](README.ar.md) · English edition
 
 <!-- DS9-discovery -->
