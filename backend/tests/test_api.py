@@ -79,3 +79,17 @@ def test_explicit_progress_is_retry_safe_and_monotonic():
     assert client.put(endpoint,json={'completed':5}).status_code==422
     assert client.put(endpoint,json={'completed':4}).json()['completed']==4
     assert client.get(f"/api/enrolments/{enrol['id']}/completion").json()['finished']
+
+
+def test_cohort_batch_progress():
+    course=client.post('/api/items',json={'title':'Cohort QA','instructor':'Demo','lessons':3}).json()['id']
+    a=client.post('/api/enrol',json={'course_id':course,'student':'Batch A'}).json()['id']
+    b=client.post('/api/enrol',json={'course_id':course,'student':'Batch B'}).json()['id']
+    route=f'/api/courses/{course}/batch-progress'
+    changes=[{'enrolment_id':a,'expected_completed':0,'completed':3},{'enrolment_id':b,'expected_completed':0,'completed':4}]
+    assert client.post(route,json={'changes':changes}).status_code==422
+    assert client.get(f'/api/enrolments/{a}/completion').json()['completed']==0
+    changes[1]['completed']=2
+    assert client.post(route,json={'changes':changes}).json()['changed']==2
+    assert client.get(f'/api/enrolments/{a}/completion').json()['finished'] is True
+    assert client.post(route,json={'changes':changes}).status_code==409
