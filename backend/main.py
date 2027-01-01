@@ -131,3 +131,28 @@ def set_progress(enrolment_id:int,payload:SetProgress):
 
 from security import install_auth
 install_auth(app,DB)
+
+class CohortProgressLine(BaseModel):
+    enrolment_id:int=Field(gt=0,strict=True)
+    expected_completed:int=Field(ge=0,strict=True)
+    completed:int=Field(ge=0,le=10000,strict=True)
+class CohortProgress(BaseModel):
+    changes:list[CohortProgressLine]=Field(min_length=1,max_length=100)
+
+@app.post('/api/courses/{course_id}/batch-progress')
+def batch_progress(course_id:int,payload:CohortProgress):
+    if len({x.enrolment_id for x in payload.changes})!=len(payload.changes):
+        raise HTTPException(422,'Duplicate enrolment ID')
+    with db() as con:
+        con.execute('BEGIN IMMEDIATE')
+        course=con.execute('SELECT lessons FROM courses WHERE id=?',(course_id,)).fetchone()
+        if not course:raise HTTPException(404,'Course not found')
+        changed=0
+        for item in payload.changes:
+            row=con.execute('SELECT completed FROM enrolments WHERE id=? AND course_id=?',(item.enrolment_id,course_id)).fetchone()
+            if not row or row['completed']!=item.expected_completed:raise HTTPException(409,'Enrolment or progress changed')
+            if not item.expected_completed<=item.completed<=course['lessons']:raise HTTPException(422,'Invalid progress')
+            if item.completed==item.expected_completed:continue
+            con.execute('UPDATE enrolments SET completed=? WHERE id=?',(item.completed,item.enrolment_id))
+            changed+=1
+        return {'processed':len(payload.changes),'changed':changed}
