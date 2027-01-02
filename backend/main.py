@@ -1,7 +1,7 @@
 APP_TITLE = 'CourseCraft'
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any
 import sqlite3, os
 from contextlib import contextmanager
@@ -44,8 +44,9 @@ class Course(BaseModel):
     category:str="General"
     lessons:int=8
 class Enrol(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True)
     course_id:int
-    student:str
+    student:str=Field(min_length=1,max_length=120)
 @app.get('/api/items')
 def items():
     with db() as c:return rows(c.execute('SELECT * FROM courses ORDER BY id DESC'))
