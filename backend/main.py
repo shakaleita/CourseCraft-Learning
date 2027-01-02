@@ -9,7 +9,6 @@ from pathlib import Path
 
 DB = Path(os.environ.get("APP_DB", str(Path(__file__).parent / "app.db")))
 app = FastAPI(title=APP_TITLE, version="0.3.0")
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 @contextmanager
 def db():
@@ -42,7 +41,7 @@ class Course(BaseModel):
     title:str
     instructor:str
     category:str="General"
-    lessons:int=8
+    lessons:int=Field(default=8,ge=1,le=1000)
 class Enrol(BaseModel):
     model_config=ConfigDict(str_strip_whitespace=True)
     course_id:int
@@ -132,6 +131,8 @@ def set_progress(enrolment_id:int,payload:SetProgress):
 
 from security import install_auth
 install_auth(app,DB)
+# Added after the auth guard so it wraps it: a browser must be able to read 401 and 429 replies.
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","), allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 class CohortProgressLine(BaseModel):
     enrolment_id:int=Field(gt=0,strict=True)
